@@ -1,0 +1,66 @@
+{
+  "effects": [
+    {
+      "id": "fireball",
+      "name": { "zh": "火球术 · Fireball", "en": "Fireball" },
+      "category": "projectile"
+    },
+    {
+      "id": "ice-shard",
+      "name": { "zh": "冰晶飞矢 · Ice Shard", "en": "Ice Shard" },
+      "category": "projectile"
+    },
+    {
+      "id": "thunder-strike",
+      "name": { "zh": "雷霆落击 · Thunder Strike", "en": "Thunder Strike" },
+      "category": "burst"
+    },
+    {
+      "id": "arcane-vortex",
+      "name": { "zh": "奥术旋涡 · Arcane Vortex", "en": "Arcane Vortex" },
+      "category": "vortex"
+    },
+    {
+      "id": "plasma-beam",
+      "name": { "zh": "能量光束 · Plasma Beam", "en": "Plasma Beam" },
+      "category": "beam"
+    },
+    {
+      "id": "heavy-explosion",
+      "name": { "zh": "重型爆破 · Heavy Explosion", "en": "Heavy Explosion" },
+      "category": "burst"
+    }
+  ],
+  "specs": {
+    "fireball": {
+      "file": "fireball.js",
+      "category": "projectile",
+      "tags": ["fire", "flame", "whoosh", "explosion", "magic"]
+    },
+    "ice-shard": {
+      "file": "ice-shard.js",
+      "category": "projectile",
+      "tags": ["ice", "crystal", "frost", "shatter"]
+    },
+    "thunder-strike": {
+      "file": "thunder-strike.js",
+      "category": "burst",
+      "tags": ["thunder", "lightning", "spark", "crackle", "heavy"]
+    },
+    "arcane-vortex": {
+      "file": "arcane-vortex.js",
+      "category": "vortex",
+      "tags": ["magic", "sparkle", "wind", "vortex", "chime"]
+    },
+    "plasma-beam": {
+      "file": "plasma-beam.js",
+      "category": "beam",
+      "tags": ["beam", "laser", "energy", "spark", "magic"]
+    },
+    "heavy-explosion": {
+      "file": "heavy-explosion.js",
+      "category": "burst",
+      "tags": ["heavy", "boom", "impact", "fire", "explosion"]
+    }
+  }
+}

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音效锻造台 · VFX Audio Foundry</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#14181f;--in:#0d1117;--line:#2b313c;--dim:#99a4b6;--fg:#edf1f7;--mint:#61e1c3;--amber:#ffb36a;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,"PingFang SC",sans-serif}
+header,.bar,.row,.transport,.seg,.slot,.chiprow,.legend,.dialoghead{display:flex;align-items:center;gap:10px}
+header{border-bottom:1px solid var(--line);background:#11151b;padding:12px clamp(14px,2.3vw,42px);gap:14px}
+header svg{color:var(--amber)}
+h1,h2,h3,p{margin:0}
+h1{font-size:18px;letter-spacing:1px}
+h2{font-size:16px;font-weight:620}
+h3{font-size:14px}
+small,.sub,.meta,label{color:var(--dim);font-size:12px}
+code,kbd,.mono,.index,output,.count{font-family:var(--mono);font-variant-numeric:tabular-nums}
+small.brand{font:10px var(--mono);letter-spacing:2px;color:var(--amber);display:block;margin-top:2px}
+.spacer{flex:1}
+button,input,select,textarea,.button,a{color:inherit;font:inherit;min-width:0}
+button,input,select,textarea,.button{border:1px solid #323a47;border-radius:7px;padding:7px 10px;background:var(--in)}
+a{text-decoration:none;color:var(--mint)}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#202631;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:520;transition:background .14s,border-color .14s}
+button:hover:not(:disabled),.button:hover{background:#2a3341;border-color:#536277}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.49;cursor:default}
+:is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+input[type=checkbox]{margin:0;accent-color:var(--mint);vertical-align:-2px}
+select{font-size:13px;padding-right:6px}
+textarea{resize:vertical;display:block;width:100%;min-height:50px}
+button.hot,.hot.button{background:var(--amber);color:#241809;border-color:transparent;font-weight:690}
+button.hot:hover:not(:disabled){background:#ffc384}
+button.go,.go.button{background:var(--mint);color:#092921;border-color:transparent;font-weight:670}
+.go:hover:not(:disabled){background:#8ceed7;border-color:transparent}
+.ghost{background:none;color:var(--dim);border-color:var(--line)}
+#history{max-width:29vw}
+.historyGroup{display:flex;gap:7px;min-width:0;align-items:center}
+#deleteTask:not(:disabled){color:#ffab9b}
+#deleteTask:hover:not(:disabled){background:#382025;border-color:#975349}
+.level{display:inline-flex;align-items:center;gap:7px;font:11px var(--mono);color:var(--dim)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px #61e1c371}
+main{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(440px,1fr);align-items:start;gap:16px;max-width:1720px;margin:auto;padding:18px clamp(14px,2.3vw,42px) 26px}
+.column{min-width:0;display:grid;gap:14px}
+.panel,dialog{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.bar{padding:13px 16px;border-bottom:1px solid var(--line)}
+.index{color:var(--amber);font-size:12px;padding-right:10px;border-right:1px solid #424958}
+#ring .index{color:var(--mint)}
+#drop{position:relative;isolation:isolate;height:clamp(235px,33vh,450px);background:radial-gradient(ellipse at 50% 56%,#1a2331,#090d13);overflow:hidden}
+#drop.over:after{content:"松开载入特效或视频";display:grid;place-content:center;position:absolute;inset:3px;z-index:4;border:2px dashed var(--amber);background:#10151cde;color:var(--amber);pointer-events:none}
+iframe,video{width:100%;height:100%;border:0;display:block;object-fit:contain}
+#drop.over iframe{pointer-events:none}
+.hud{position:absolute;inset:auto 0 0;pointer-events:none;padding:28px 16px 12px;background:linear-gradient(transparent,#080b10dc);text-shadow:0 1px 3px #000}
+#fxname{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fxcode{font-size:11px;color:#b2bac9}
+#previewStatus{position:absolute;top:12px;left:14px;background:#10141bc9;padding:5px 9px;font:11px var(--mono);color:var(--mint);border-radius:5px;pointer-events:none}
+#clock{font-size:12px;color:var(--fg);white-space:nowrap}
+.transport{padding:11px 15px 0;gap:7px;flex-wrap:wrap}
+.transport button{padding:5px 10px}
+#hit,#mark{color:var(--amber)}
+#markEnd,#frames .end,#frames .end input{color:var(--mint);border-color:#35695d}
+#play{min-width:68px}
+#timeline{position:relative;height:36px;margin:3px 22px 1px;--pos:0%}
+#timeline:before{content:"";position:absolute;inset:16px 0;height:4px;border-radius:3px;background:linear-gradient(to right,var(--amber) var(--pos),#3d4654 var(--pos))}
+#timeline:after{content:"";position:absolute;inset:24px 0 6px;background:repeating-linear-gradient(90deg,#424859 0 1px,transparent 1px 5%);pointer-events:none}
+#timeline i{position:absolute;top:10px;height:15px;border-left:2px solid #a4b2c4;pointer-events:none}
+#timeline i.peak{border-color:var(--amber);height:21px;top:5px}
+#timeline i.end{border-color:var(--mint);height:21px;top:5px}
+#timeline i.peak:before{content:"";position:absolute;left:-5px;border:4px solid transparent;border-top-color:var(--amber)}
+#seek{position:absolute;width:calc(100% + 12px);left:-6px;top:5px;appearance:none;margin:0;padding:0;background:transparent;border:none;height:25px;cursor:ew-resize}
+#seek::-webkit-slider-thumb{appearance:none;background:#fff;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px #0004}
+#frames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:0 15px 14px}
+#frames label{display:grid;gap:4px}
+#frames input{width:100%;font:14px var(--mono);color:var(--fg);padding:7px 8px}
+#frames .peak,#frames .peak input{color:var(--amber);border-color:#996337}
+#frames output{font-size:11px}
+.inside{display:grid;gap:11px;padding:14px 16px}
+.chiprow{gap:6px;flex-wrap:wrap}
+.chiprow button{font-size:12px;padding:5px 9px;border-radius:15px;background:#1c222c;color:#cdd5e1}
+#generate{padding:9px 15px;font-size:14px}
+#job{font-size:12px;color:var(--amber)}
+progress{height:6px;width:100%;accent-color:var(--amber);display:block;margin-top:7px}
+#ring{position:sticky;top:10px;--accent:var(--mint)}
+#ring .inside{gap:15px}
+#stepper{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:12px;text-align:center;color:var(--dim)}
+#stepper span{border-top:3px solid #333a46;padding-top:8px;white-space:nowrap}
+#stepper .active{color:var(--mint);border-color:var(--mint);font-weight:650}
+#stepper .past{border-color:#2f786a}
+.seg{padding:3px;gap:2px;background:#0b1016;border:1px solid #262c37;border-radius:8px}
+.seg button{flex:1;font-size:12px;background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 9px}
+.seg button[aria-pressed=true]{background:#1a3836;border-color:#30685e;color:#92f8df}
+#switches{display:grid;grid-template-columns:auto auto;gap:8px}
+#slots{display:grid;gap:9px}
+.slot{background:#10151c;border:1px solid var(--line);border-radius:10px;padding:12px 13px;min-height:clamp(66px,8.7vh,106px);gap:12px}
+.slot.current{border-color:#4c827a;background:#152325}
+.slot.picked{box-shadow:inset 3px 0 var(--mint)}
+.slot .listen{flex:1;min-width:0;background:transparent;border:0;padding:0;gap:12px}
+.slot .listen:hover:not(:disabled){background:transparent}
+.slot kbd{display:grid;place-content:center;background:#232b36;border:1px solid #3a4454;border-bottom-width:3px;border-radius:8px;width:40px;height:42px;flex-shrink:0;font-size:20px;color:#ecf3ff}
+.slot.current kbd,.pick[aria-pressed=true]{background:#17463e;border-color:#36796d;color:var(--mint)}
+.wave{display:grid;flex:1;min-width:0;gap:3px;text-align:left}
+.wave canvas{width:100%;height:36px}
+.wave small{font-size:11px}
+.pick{min-width:90px;padding:8px 10px}
+.legend{font-size:12px;color:var(--dim);flex-wrap:wrap}
+.legend kbd{border:1px solid #414b5b;background:#1d232d;color:#d5dcea;padding:2px 5px;border-radius:4px}
+#confirm{flex:1;min-height:41px}
+.banner{border:1px solid #294a46;background:#132523;padding:12px;border-radius:8px;display:grid;gap:4px;color:var(--mint)}
+#reveal,#result,#evolution{display:grid;gap:10px}
+#reveal{max-height:44vh;overflow:auto;padding-right:4px}
+details{border:1px solid var(--line);border-radius:8px;background:#10151c;padding:10px 12px}
+details[open]{border-color:#3b494e}
+summary{cursor:pointer;line-height:1.8}
+details b{color:var(--mint)}
+.details{display:grid;gap:6px;margin-top:7px;color:#bcc8d8;font-size:12px;overflow-wrap:anywhere}
+.scores{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.scores span{display:grid;justify-items:center;padding:6px 0;background:#1a232f;border-radius:5px}
+.scores strong{font:15px var(--mono);color:var(--fg)}
+dialog{color:var(--fg);padding:18px;width:min(810px,94vw);max-height:85vh;box-shadow:0 28px 80px #0009}
+dialog::backdrop{background:#05070bc9;backdrop-filter:blur(5px)}
+.dialoghead{margin-bottom:12px}
+#search{flex:1}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:7px;max-height:50vh;overflow:auto;margin-top:14px}
+#list button{display:grid;gap:3px;text-align:left;justify-content:stretch}
+#list small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#list [aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+#message{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:90vw;padding:12px 18px;border:1px solid #976649;background:#38251b;color:#ffd7af;border-radius:9px;z-index:6}
+#anchor{max-width:40%}
+#phase{color:var(--mint);font-size:12px}
+.engineRow{display:grid;gap:9px;grid-template-columns:minmax(108px,1fr) auto;align-items:end}
+.engineRow label,.edits label{display:grid;gap:4px;min-width:0}
+.engineRow select,.edits :is(input,select){width:100%;color:var(--fg)}
+#pipeline{display:grid;gap:10px}
+#pipeline fieldset{margin:0;border:none;padding:0;min-width:0}
+#pipeline legend{padding:0 0 5px;color:var(--dim);font-size:12px}
+.choices{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.choices label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:18px;padding:6px 10px;cursor:pointer}
+.choices label:has(input:checked){background:#17302f;border-color:#35675e;color:var(--fg)}
+.choices label:has(input:disabled){cursor:default}
+.choices select{font-size:12px;border-radius:16px}
+.choices small{font-size:11px;display:inline-flex;gap:4px;align-items:center}
+.choices small::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+.choices small[data-state=on]{color:var(--mint)}
+.choices small[data-state=warn]{color:var(--amber)}
+.choices small[data-state=off]{color:#ef9d94}
+.choices .gemini small::before{display:none}
+.choices .gemini:has(small[data-state=on]){border-color:#35675e;color:var(--mint)}
+.choices .gemini:has(small[data-state=off]){background:none;border-color:var(--line);color:var(--dim)}
+.choices .gemini small[data-state=off]{color:var(--dim)}
+#agentRows{max-height:32vh;overflow:auto}
+#agentRows article+article{border-top:1px solid var(--line);padding-top:8px}
+#agentRows article{display:grid;gap:4px}
+.engineLine{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.badge{display:inline-flex;padding:2px 7px;border-radius:5px;background:#1a3836;color:var(--mint);font-size:12px}
+.badge.review{background:#38291d;color:var(--amber)}
+#engineMore{padding:0;border:none;background:none;font-size:12px;color:var(--dim)}
+#engineMore summary{line-height:1.4}
+#engineInfo{margin:6px 0;line-height:1.8}
+#editor{padding:0;overflow:hidden;border-color:#35695d}
+#editor summary{font-weight:620;color:var(--mint);padding:9px 12px;background:#142926}
+.workbench,#trimRows,#trimReport{display:grid;gap:10px;min-width:0}
+.workbench{padding:11px}
+.clipRow{--ink:var(--mint);display:grid;gap:7px;min-width:0}
+.clipRow.impact{--ink:var(--amber);padding-top:9px;border-top:1px solid var(--line)}
+.clipRow :is(strong,output){color:var(--ink);font-size:12px}
+.clipRow button{padding:4px 9px;font-size:12px}
+.clipRow canvas{width:100%;height:72px;touch-action:none;cursor:ew-resize;background:#090e14;border-radius:5px}
+.edits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(112px,1.45fr);gap:6px}
+.edits :is(input,select){font-size:12px;padding:5px 4px}
+.edits input{font-family:var(--mono)}
+#trimReport{gap:4px;font-size:12px;color:#bcc8d8;font-variant-numeric:tabular-nums}
+#trimReport:empty,#downloads:empty{display:none}
+#downloads .button{font:12px var(--mono);padding:6px 8px}
+#downloads .button:not(.go){color:var(--mint)}
+#ring:has(#editor[open]){position:static}
+@media(max-width:520px){.edits{grid-template-columns:repeat(3,minmax(0,1fr))}.edits label:last-child{grid-column:1/-1}}
+@media(max-width:1100px){main{padding:12px;gap:10px}.bar,.inside{padding:11px}.seg button{padding:6px 5px}.row{gap:7px}.level{display:none}.slot{padding:10px}.generateRow{flex-wrap:wrap}}
+@media(max-width:920px){main{grid-template-columns:1fr;max-width:800px}#ring{position:static}header{flex-wrap:wrap;gap:10px}#history{max-width:42vw}#drop{height:clamp(240px,42vw,390px)}}
+@media(max-width:560px){header svg,.brand,#fxcode{display:none!important}#history{order:3;max-width:100%;flex-basis:100%}main{padding:8px}.bar{flex-wrap:wrap;gap:7px}.bar button{padding:6px 8px}#frames{padding:0 10px 10px;gap:5px}#frames input{font-size:12px;padding:6px 3px}.transport{gap:5px;padding:9px 8px 0}.transport button{padding:5px 7px}#switches{grid-template-columns:1fr}#generate{width:100%}#stepper{font-size:11px}.slot .listen{gap:8px}.slot kbd{width:34px}.pick{min-width:74px;padding:7px}.wrap{flex-wrap:wrap}.level{display:none}}
+@media(max-width:560px){.historyGroup{order:3;width:100%}.historyGroup #history{order:0;flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 18v4m6-11v18m7-25v32m7-23v14m7-19v24m7-15v6"/></svg>
+  <div><h1>音效锻造台</h1><small class="brand">VFX AUDIO FOUNDRY</small></div>
+  <span class="spacer"></span><span class="level"><i class="dot"></i>48 kHz · 240 Hz</span>
+  <div class="historyGroup">
+    <select id="history" aria-label="历史任务"><option value="">历史任务</option></select>
+    <button id="deleteTask" class="ghost" disabled>🗑️ 删除任务</button>
+  </div>
+  <button id="fresh" class="ghost">＋ 新任务</button>
+</header>
+<main>
+<div class="column">
+  <section class="panel">
+    <div class="bar"><span class="index">01</span><h2>特效预览</h2><span class="spacer"></span>
+      <button id="browse">特效库 <span id="libraryCount" class="mono"></span> ▾</button>
+      <button id="upload" title="拖入 JS、MJS、HTML、ZIP、MP4 或 WebM">↑ 上传特效 / 视频</button>
+      <input type="file" id="file" accept=".js,.mjs,.html,.zip,.mp4,.webm" hidden>
+    </div>
+    <div id="drop">
+      <iframe id="preview" sandbox="allow-scripts" referrerpolicy="no-referrer" title="隔离特效预览"></iframe>
+      <video id="video" muted playsinline preload="auto" hidden></video>
+      <span id="previewStatus">加载中</span>
+      <div class="hud row"><span id="fxname"></span><span id="fxcode" class="mono"></span><span class="spacer"></span><output id="clock"></output></div>
+    </div>
+    <div class="transport">
+      <button id="play">▶ 播放</button><button id="reset" title="停止并回到起点">↺ 复位</button>
+      <button id="hit" title="立即触发 hit()">命中</button><label><input id="loop" type="checkbox" checked> 循环</label>
+      <span class="spacer"></span><button id="mark">⏱ 将当前帧设为爆发峰</button>
+      <button id="markEnd">⏹ 将当前帧设为收尾</button>
+    </div>
+    <div id="timeline"><span id="markers"></span><input id="seek" type="range" min="0" max="1500" value="0" step="1" aria-label="时间轴（毫秒）"></div>
+    <div id="frames"></div>
+  </section>
+  <section class="panel">
+    <div class="bar"><span class="index">02</span><h2>生成候选音效</h2><span class="spacer"></span>
+      <select id="anchor" aria-label="引用风格锚点"><option value="">引用风格锚点</option></select>
+      <select id="category" aria-label="战斗档位">
+        <option value="light_cast">轻施法 −26 LUFS</option><option value="light_impact">轻命中 −23 LUFS</option>
+        <option value="heavy_cast">重施法 −21 LUFS</option><option value="heavy_impact">重命中 −19 LUFS</option>
+        <option value="ultimate">终极技 −16 LUFS</option><option value="charge_loop">蓄力循环 −32 LUFS</option>
+      </select>
+    </div>
+    <div class="inside">
+      <div class="engineRow">
+        <label>生成目标<select id="cue_mode"><option value="pair">双段预览</option><option value="cast">仅发射</option><option value="impact">仅命中</option></select></label>
+        <button id="detect" class="ghost" title="刷新本机引擎状态">↻ 检测</button>
+      </div>
+      <div id="pipeline">
+        <fieldset><legend>音源（可多选）</legend><div class="choices">
+          <label><input type="checkbox" name="sources" value="freesound_cc0" checked>Freesound CC0 / 本地库<small>检测中</small></label>
+          <label><input type="checkbox" name="sources" value="local_tangoflux">TangoFlux<small>检测中</small></label>
+          <label><input type="checkbox" name="sources" value="local_acestep">ACE-Step 和声<small>检测中</small></label>
+        </div></fieldset>
+        <fieldset><legend>本地精修后端（可叠加）</legend><div class="choices">
+          <label><input type="checkbox" name="processors" value="python_dsp" checked disabled>Python 三层 DSP<small data-state="on">必选</small></label>
+          <label><input type="checkbox" name="processors" value="apple_au">macOS Apple AU<small>检测中</small></label>
+        </div></fieldset>
+        <fieldset><legend>多 Agent 协作优化（可选 · 多选）</legend><div class="choices">
+          <label><input type="checkbox" name="agents" value="ollama_creative">本地策划 (Ollama)<small>检测中</small></label>
+          <select id="creativeModel" aria-label="本地策划模型偏好">
+            <option value="">自动选择本地模型</option>
+          </select>
+          <label><input type="checkbox" name="agents" value="ollama_critic">本地红队 (Ollama)<small>检测中</small></label>
+          <label class="gemini" title="Gemini 声学总监 · Gemini CLI"><input type="checkbox" name="agents" value="gemini_director" disabled>Gemini 总监<small>· 检测中</small></label>
+          <label><input type="checkbox" name="agents" value="codex_director">Codex 只读总监<small>检测中</small></label>
+        </div></fieldset>
+        <small id="directorNote" hidden>所选云端总监会收到需求、关键帧、策划稿、精简体检指标、候选距离矩阵和变异批注。音频文件留在本机。</small>
+      </div>
+      <div class="engineLine" role="status"><span class="badge" id="license"></span><span id="engineState">正在检测本机引擎…</span></div>
+      <details id="engineMore"><summary>查看本机环境和素材库</summary><p id="engineInfo"></p></details>
+      <textarea id="description" rows="2" maxlength="600" aria-label="音效需求" placeholder="描述希望听到的声音，例如火球飞过耳边，爆开时低沉，尾音短一点">温暖魔法火球，起手轻，爆开有力，尾音柔和不刺耳</textarea>
+      <div class="chiprow" id="tags"><button>温暖魔法火球</button><button>清脆冰晶</button><button>厚重雷击</button><button>丝滑柔长不刺耳</button></div>
+      <div class="row generateRow"><label id="onlineOption"><input type="checkbox" id="online" checked> 优先拉取 Freesound CC0 实录</label><span class="spacer"></span><button class="hot" id="generate">生成候选音效 · 30 → 10</button></div>
+      <div id="job" role="status" hidden><span id="jobPhase"></span><progress id="progress" max="100" value="0"></progress></div>
+      <small id="help">可拖入 JS、MJS、HTML 或 ZIP（30 MB 内），以及 MP4、WebM（256 MB 内）。</small>
+    </div>
+  </section>
+</div>
+<section class="panel" id="ring">
+  <div class="bar"><span class="index">03</span><h2>五键盲听擂台</h2><span class="spacer"></span><span id="phase"></span></div>
+  <div class="inside">
+    <div id="stepper"><span>海选 A</span><span>海选 B</span><span>四强决赛</span><span>变异守擂</span><span>定稿</span></div>
+    <div id="switches">
+      <div class="seg" id="mode"><button aria-pressed="true">等响度盲听</button><button aria-pressed="false">真实响度</button></div>
+      <div class="seg" id="burst"><button aria-pressed="true">单发</button><button aria-pressed="false">连发 4 × 240 ms</button></div>
+    </div>
+    <div class="row" id="monitorBar"><label for="monitorGain">🔊 监听增益</label><input id="monitorGain" type="range" min="0" max="15" step="1" value="6" style="flex:1;padding:0;border:0;background:transparent"><output id="monitorDb" class="mono">+6 dB</output><button id="testBeep" class="ghost" style="padding:4px 8px;font-size:12px" title="播放提示音测试浏览器发声">测音</button></div>
+    <div class="row"><h3 id="stage">等待生成</h3><span class="spacer"></span><small id="level" class="mono"></small></div>
+    <div id="slots"></div>
+    <div class="legend" id="keys"><kbd>1 – 5</kbd> 试听 <kbd>Space</kbd> 重播 <span class="spacer"></span>仅勾选后提交才计票</div>
+    <div id="voting" class="row wrap"><button id="veto" hidden>全否决</button><button id="confirm" class="go" disabled>等待候选音效</button><button id="pickFinal" class="hot" hidden>选中并定稿</button></div>
+    <div id="result" hidden>
+      <div class="banner"><h3 id="winner"></h3><small id="verdict"></small></div>
+      <details id="editor" hidden>
+        <summary>✂️ 剪辑游戏双轨 · 发射 + 命中</summary>
+        <div class="workbench">
+          <div class="row wrap"><small id="trimHelp" class="spacer"></small><button class="ghost" id="autoTrim">恢复自动框选</button></div>
+          <div id="trimRows"></div>
+          <div class="row wrap"><button class="go" id="trimExport">体检并导出 WAV / ZIP</button><button id="dawExport">↓ DAW 干分轨</button></div>
+          <small id="trimStatus" role="status"></small>
+          <div id="trimReport"></div><div id="downloads" class="chiprow"></div>
+        </div>
+      </details>
+      <div id="evolution">
+        <textarea id="feedback" rows="2" maxlength="600" aria-label="变异批注" placeholder="批注想调整的地方，例如尾巴太长、有点刺耳、不够重"></textarea>
+        <div class="row wrap"><button class="go" id="evolve">批注变异 · 匿名守擂</button><button id="finalize" class="hot">定稿并存锚点</button></div>
+      </div>
+      <a class="go button" id="export" download hidden>↓ 下载成品 WAV · 48 kHz PCM16</a>
+      <details id="agentTrace" hidden>
+        <summary>🤖 多 Agent 协作轨迹</summary>
+        <div id="agentRows" class="details"></div>
+      </details>
+      <div id="reveal"></div>
+    </div>
+    <div class="row wrap"><small id="guide" class="spacer">先在左侧选特效、标主峰并生成。两组各选 2 条，决赛选 1 条。</small><button class="ghost" id="cycle" hidden>换底材重抽</button></div>
+  </div>
+</section>
+</main>
+<dialog id="library">
+  <div class="dialoghead"><h2>特效库 · VFX Library</h2><span class="spacer"></span><button id="close">关闭 ×</button></div>
+  <div class="row"><input id="search" type="search" placeholder="搜索名称、英文 ID 或标签" aria-label="搜索特效"><select id="filter" aria-label="按分类筛选"><option value="">全部分类</option></select></div>
+  <div id="list"></div>
+</dialog>
+<div id="message" role="alert" hidden></div>
+<script src="/arena/arena.js"></script>
+</body>
+</html>

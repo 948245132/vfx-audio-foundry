@@ -1,0 +1,78 @@
+# ==============================================================================
+# Python packaging, caches & tests
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# ==============================================================================
+# Secrets, API keys & local user overrides (NEVER commit credentials)
+# ==============================================================================
+.env
+.env.*
+*.env
+!.env.example
+freesound.env
+gemini.env
+oauth_creds.json
+google_accounts.json
+
+# ==============================================================================
+# Runtime audio foundry state, SQLite databases, caches & generated outputs
+# ==============================================================================
+.audio_foundry/
+foundry.db
+foundry.db-*
+*.sqlite
+*.sqlite3
+acoustic_index.json
+freesound_cache/
+ai_cache/
+starter_pack/
+vfx_uploads/
+tournaments/
+runs/
+anchors/
+exports/
+bin/
+*.wav
+*.caf
+*.mp3
+*.ogg
+*.flac
+*.mp4
+*.webm
+*.zip
+*.log
+*.tmp
+*.bak
+
+# ==============================================================================
+# Optional local JS vendor mounts
+# ==============================================================================
+node_modules/
+vendor/
+
+# ==============================================================================
+# Editors / IDEs & OS / ExFAT metadata
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

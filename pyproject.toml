@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vfx-audio-foundry"
+version = "0.1.0"
+description = "VFX-synchronized procedural SFX compiler, ITU-R BS.1770-5 5-gate audio QA engine, and 5-key blind-listening tournament workbench"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "soundfile>=0.12",
+    "pyloudnorm>=0.1.1",
+    "soxr>=0.3.7",
+]
+keywords = [
+    "audio",
+    "sfx",
+    "game-audio",
+    "vfx",
+    "dsp",
+    "lufs",
+    "bs1770",
+    "blind-test",
+    "godot",
+    "threejs",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Sound Synthesis",
+    "Topic :: Games/Entertainment",
+]
+
+[project.optional-dependencies]
+av = ["av>=12.0"]
+
+[project.scripts]
+audio-foundry = "audio_foundry.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+audio_foundry = [
+    "native/*.swift",
+    "web_assets/*",
+    "web_assets/demos/*",
+]
